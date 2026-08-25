@@ -1,99 +1,103 @@
-# Price Action Assistant Skill / 价格行为分析助手
+# Price Action Assistant
 
 [![tests](https://github.com/fatjiao/price-action-assistant-skill/actions/workflows/tests.yml/badge.svg)](https://github.com/fatjiao/price-action-assistant-skill/actions/workflows/tests.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-## 项目简介 / Overview
+A portable Codex skill for Al Brooks-style price-action analysis and read-only market monitoring through Interactive Brokers.
 
-### 中文
+It can analyze chart structure, build conditional scenarios, review trades, explain price-action concepts, and monitor both completed and forming bars. It does **not** place, modify, or cancel orders.
 
-这是一个可移植的 Codex skill，用于 Al Brooks 风格的价格行为分析、情景计划、交易复盘、概念学习、苏格拉底式练习，以及本地 TradingView Webhook 和 Interactive Brokers 行情监控。
+> 中文简介：这是一个面向主观价格行为交易者的 Codex Skill。它通过 IB Gateway/TWS 接收行情，结合 Al Brooks 风格的框架进行分析；交易执行始终由用户手动完成。
 
-IB Bridge 支持期货与外汇品种配置、已完成5分钟K线存储、当前未完成K线、交易所当地午夜 Bar Counting、时间戳去重和断线重连。它不会下单、改单或撤单，并刻意避开账户、持仓、订单和成交同步。
+## What it does
 
-当前示例配置包括：`MNQ`、`MES`、`MHI`、`GC`、`EURUSD` 和 `MWN`。
+- Interprets trends, trading ranges, breakouts, pullbacks, and failed breakouts
+- Recognizes common structures such as H1/H2, L1/L2, wedges, double tops/bottoms, breakout pullbacks, and barbwire
+- Produces bullish, bearish, and no-trade scenarios instead of a single directional prediction
+- Includes the latest forming bar alongside confirmed historical bars
+- Counts bars from `00:00` in each market's configured exchange timezone
+- Stores deduplicated 5-minute bar history locally
+- Reconnects to TWS or IB Gateway when the market-data connection is interrupted
+- Supports futures and FX symbol profiles
 
-### English
+The example configuration includes `MNQ`, `MES`, `MHI`, `GC`, `EURUSD`, and `MWN`.
 
-This is a portable Codex skill for Al Brooks-style price-action analysis, scenario planning, trade review, concept learning, Socratic practice, local TradingView webhooks, and Interactive Brokers market-data monitoring.
+> 中文要点：未完成K线会标记为 `confirmed: false`；Bar Count 按各品种配置的交易所时区在每日零点重新计数，不按电脑本地时间计算。
 
-The IB Bridge supports configurable futures and FX markets, completed 5-minute bar persistence, the current forming bar, exchange-local midnight bar counting, timestamp deduplication, and reconnects. It never places, modifies, or cancels orders and deliberately avoids account, position, order, and execution synchronization.
+## Requirements
 
-The example configuration currently includes `MNQ`, `MES`, `MHI`, `GC`, `EURUSD`, and `MWN`.
+- Python 3.11 or newer
+- Codex
+- TWS or IB Gateway with API access enabled (only required for IB market data)
+- The appropriate Interactive Brokers market-data permissions for the symbols you monitor
 
-## 主要功能 / Features
+## Installation
 
-| 中文 | English |
-| --- | --- |
-| 使用 Al Brooks 价格行为框架分析趋势、震荡和关键结构 | Analyze trends, trading ranges, and key structures with an Al Brooks-style framework |
-| 识别 H1/H2/L1/L2、楔形、双顶/双底、突破回测和 Barbwire | Interpret H1/H2/L1/L2, wedges, double tops/bottoms, breakout pullbacks, and barbwire |
-| 提供多头、空头和不交易的互斥情景计划 | Produce mutually exclusive bullish, bearish, and no-trade scenarios |
-| 同时分析最近已完成K线和当前未完成K线 | Analyze both confirmed history and the current forming bar |
-| 按交易所当地时间00:00重置 Bar Count | Reset Bar Count at 00:00 in each configured exchange timezone |
-| 通过只读 TWS/IB Gateway API 接收行情 | Receive market data through a read-only TWS/IB Gateway API connection |
-| 所有交易均由用户手动执行 | Keep all trade execution manual |
-
-## 安装 / Installation
-
-### 中文
-
-需要 Python 3.11+ 和 Codex。使用 Interactive Brokers 行情时，还需要运行已启用 API 的 TWS 或 IB Gateway。
-
-### English
-
-Python 3.11+ and Codex are required. Interactive Brokers data also requires a running TWS or IB Gateway with API access enabled.
+Clone the repository and install its Python dependencies:
 
 ```powershell
 git clone https://github.com/fatjiao/price-action-assistant-skill.git
 cd price-action-assistant-skill
 python -m pip install -r requirements.txt
+```
 
+Copy the skill into your Codex skills directory:
+
+```powershell
 $skillHome = Join-Path $HOME '.codex\skills\price-action-assistant'
 New-Item -ItemType Directory -Force -Path $skillHome | Out-Null
 Copy-Item -Recurse -Force '.\skill\price-action-assistant\*' $skillHome
-
-$dataHome = Join-Path $HOME 'Desktop\PriceAction'
-New-Item -ItemType Directory -Force -Path $dataHome | Out-Null
-Copy-Item '.\skill\price-action-assistant\config.example.json' (Join-Path $dataHome 'config.json')
 ```
 
-安装后重启 Codex，并根据本机 TWS/Gateway 端口和行情权限修改 `~/Desktop/PriceAction/config.json`。
+Create a local data directory and configuration file:
 
-Restart Codex after installation. Adjust `~/Desktop/PriceAction/config.json` for the local TWS/Gateway port and available market-data permissions.
+```powershell
+$dataHome = Join-Path $HOME 'Desktop\PriceAction'
+New-Item -ItemType Directory -Force -Path $dataHome | Out-Null
+Copy-Item '.\skill\price-action-assistant\config.example.json' `
+  (Join-Path $dataHome 'config.json')
+```
 
-## 自然语言使用 / Natural-language use
+Restart Codex after installation. Then edit `~/Desktop/PriceAction/config.json` to match your TWS/Gateway port, contract definitions, exchange timezones, and available data permissions.
 
-### 中文示例
+> 中文提示：安装完成后需要重启 Codex。配置文件位于桌面的 `PriceAction/config.json`，请先核对 IB 端口、合约月份、交易所和行情权限。
+
+## Use it with natural language
+
+Once installed, you can talk to the skill directly:
 
 ```text
 开始监控 MHI 的5分钟K线。
-用 Al Brooks 价格行为分析最新 MHI 行情。
+分析最新的 MHI 行情，把未完成K线也算进去。
 制定多头、空头和不交易三种情景。
 复盘我刚完成的交易。
 用 H2 入场和失败突破考我一道题。
 ```
 
-### English examples
+English requests work as well:
 
 ```text
 Start monitoring MHI 5-minute bars.
-Analyze the latest MHI market using Al Brooks price action.
+Analyze the latest MHI market, including the current forming bar.
 Create bullish, bearish, and no-trade scenarios.
 Review my completed trade.
 Quiz me on H2 entries and failed breakouts.
 ```
 
-skill 默认使用中文回答，同时支持英文请求。
+The skill answers in Chinese by default unless you ask for another language.
 
-The skill responds in Chinese by default and also supports English requests.
+## Test the IB connection
 
-## IB 快速测试 / IB quick test
+Common default ports are:
 
-实盘 TWS 通常使用端口 `7496`，模拟盘 TWS 通常使用 `7497`。请以自己的 API 设置为准。
+| Application | Live | Paper |
+| --- | ---: | ---: |
+| TWS | `7496` | `7497` |
+| IB Gateway | `4001` | `4002` |
 
-Live TWS normally uses port `7496`, while paper TWS normally uses `7497`. Always confirm your own API settings.
+These are defaults, not guarantees. Always use the port shown in your own API settings.
 
-单次测试 / One-shot test:
+Run a one-shot MHI data test:
 
 ```powershell
 python "$HOME\.codex\skills\price-action-assistant\scripts\ib_bar_bridge.py" `
@@ -101,7 +105,7 @@ python "$HOME\.codex\skills\price-action-assistant\scripts\ib_bar_bridge.py" `
   --once --symbols MHI
 ```
 
-持续监控 / Continuous monitoring:
+Start continuous monitoring:
 
 ```powershell
 python "$HOME\.codex\skills\price-action-assistant\scripts\ib_bar_bridge.py" `
@@ -109,66 +113,67 @@ python "$HOME\.codex\skills\price-action-assistant\scripts\ib_bar_bridge.py" `
   --symbols MHI
 ```
 
-## 数据文件 / Data files
+> 中文提示：如果连接失败，先确认 TWS/Gateway 已登录、API Socket 已开启、端口配置一致，并检查该品种是否具备行情权限。
 
-数据保存在 `~/Desktop/PriceAction/bars/<SYMBOL>/`。
+## Local data
 
-Data is stored under `~/Desktop/PriceAction/bars/<SYMBOL>/`.
+Market data is written to:
 
-| 文件 / File | 中文 | English |
-| --- | --- | --- |
-| `recent-bars.json` | 最近的已完成K线 | Recent confirmed bars |
-| `bars-YYYY-MM-DD.jsonl` | 去重后的已完成历史K线 | Deduplicated confirmed history |
-| `live-bar.json` | 当前未完成K线，标记为 `confirmed: false` | Current forming bar marked `confirmed: false` |
+```text
+~/Desktop/PriceAction/bars/<SYMBOL>/
+```
 
-Bar Count 在配置的交易所时区每天 `00:00` 重置。休市期间不会生成虚拟K线。EURUSD 没有单一集中交易所，因此示例配置约定使用纽约时间。
+| File | Purpose |
+| --- | --- |
+| `recent-bars.json` | Recent confirmed bars used for current analysis |
+| `bars-YYYY-MM-DD.jsonl` | Deduplicated confirmed bar history |
+| `live-bar.json` | Current forming bar with `confirmed: false` |
 
-Bar Count resets at `00:00` in each configured exchange timezone. Closed-market gaps do not create synthetic bars. EURUSD has no single centralized exchange, so the example configuration uses New York as an operational convention.
+Bar Count resets at `00:00` in the configured exchange timezone. Market closures do not create synthetic bars. Because EURUSD has no single centralized exchange, the sample configuration uses New York time as an operational convention.
 
-## 测试 / Testing
+## Analysis boundaries
+
+The assistant separates observable market structure from interpretation:
+
+- Confirmed bars are treated as historical evidence.
+- The forming bar is included but explicitly identified as incomplete.
+- Scenarios are conditional and mutually exclusive where possible.
+- No-trade is a valid outcome when the structure is unclear or the risk/reward is poor.
+- The output is analysis, not an order instruction or performance guarantee.
+
+> 中文说明：分析会区分“已确认事实”和“主观判断”。未完成K线可能在收盘前发生明显变化，因此相关结论应视为暂时状态。
+
+## Run the tests
 
 ```powershell
 python -m unittest discover -s tests -v
 ```
 
-## 下一版规划 / Next release plan
+## Roadmap
 
-### v0.2.0 — 多周期上下文与数据可靠性 / Multi-timeframe context and data reliability
+Planned for the next release:
 
-| 状态 / Status | 中文规划 | English plan |
-| --- | --- | --- |
-| Planned | 同时维护5分钟、15分钟和60分钟上下文 | Maintain 5-minute, 15-minute, and 60-minute context together |
-| Planned | 自动计算前一交易日高低收、当日开盘及隔夜高低点 | Add prior-day high/low/close, session open, and overnight high/low levels |
-| Planned | 增加数据新鲜度、缺失K线和行情场断线检测 | Detect stale data, missing bars, and market-data farm disconnects |
-| Planned | 将客观结构计算与主观价格行为解释明确分层 | Separate objective structure metrics from discretionary price-action interpretation |
-| Planned | 增加跨周期情景计划，防止只依据单一5分钟信号 | Add cross-timeframe scenario plans instead of relying on a single 5-minute signal |
-| Planned | 提供便携式安装、启动、停止和状态检查脚本 | Provide portable install, start, stop, and status-check scripts |
-| Planned | 扩充期货、外汇交易时区和合约选择测试 | Expand timezone and contract-selection tests for futures and FX |
-| Planned | 增加中英文故障排查文档 | Add bilingual troubleshooting documentation |
+- Maintain 5-minute, 15-minute, and 60-minute context together
+- Add prior-day high/low/close, session open, and overnight high/low
+- Detect stale data, missing bars, and market-data farm disconnects
+- Separate objective structure metrics from discretionary interpretation more clearly
+- Build cross-timeframe scenarios instead of relying on one 5-minute signal
+- Add portable install, start, stop, and status-check scripts
+- Expand contract-selection and timezone tests for futures and FX
+- Improve Chinese troubleshooting documentation
 
-### 后续候选 / Later candidates
+Later candidates include local chart rendering, optional VWAP and volatility context, structured trade-journal reviews, and a multi-market monitoring dashboard.
 
-- 本地生成带 Bar Count、EMA 和关键价位的图表。/ Generate local charts with Bar Count, EMA, and key levels.
-- 可选 VWAP、成交量背景和波动率统计。/ Add optional VWAP, volume context, and volatility statistics.
-- 交易日志导入和结构化复盘报告。/ Import trade journals and generate structured review reports.
-- 多品种监控状态面板。/ Provide a multi-market monitoring status dashboard.
+> 下一版重点：多周期背景、关键价位、数据完整性检查，以及更方便的安装和运行脚本。自动下单、改单和撤单不在开发计划内。
 
-自动下单、自动改单和自动撤单不在规划范围内。
+## Safety and disclaimer
 
-Automated order placement, modification, and cancellation are explicitly out of scope.
+This project is educational and research software. It is not investment advice and is not an automated trading system. All trades must be reviewed and executed manually. Market interpretations are uncertain and cannot guarantee future results.
 
-## 安全声明 / Safety disclaimer
+The project is not affiliated with or endorsed by Al Brooks, TradingView, or Interactive Brokers.
 
-### 中文
+> 风险提示：本项目不构成投资建议。任何交易决策和损失均由使用者自行承担，实盘前应先验证行情、合约、时区与配置是否正确。
 
-本项目仅用于教育和研究，不构成投资建议，也不是自动交易系统。所有交易必须由用户手动执行。任何市场解释都存在不确定性，不能视为保证。本项目与 Al Brooks、TradingView 或 Interactive Brokers 没有关联，也未获得其官方背书。
-
-### English
-
-This repository is educational software, not investment advice or an automated trading system. All execution must remain manual. Market interpretations are uncertain and are not guarantees. This project is not affiliated with or endorsed by Al Brooks, TradingView, or Interactive Brokers.
-
-## 来源与许可 / Attribution and license
-
-部分内容改编自 MIT 许可的 [WilliamYi951208/trading-assistant](https://github.com/WilliamYi951208/trading-assistant)。详见 [NOTICE](NOTICE) 和 [LICENSE](LICENSE)。
+## Attribution and license
 
 Adapted in part from the MIT-licensed [WilliamYi951208/trading-assistant](https://github.com/WilliamYi951208/trading-assistant). See [NOTICE](NOTICE) and [LICENSE](LICENSE).
