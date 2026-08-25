@@ -1,0 +1,15 @@
+config.json
+.env
+bars/
+briefs/
+context/
+logs/
+state/
+account-status.json
+*.log
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
