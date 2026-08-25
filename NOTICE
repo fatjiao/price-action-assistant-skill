@@ -1,0 +1,14 @@
+Price Action Assistant Skill
+
+This project is adapted in part from:
+https://github.com/WilliamYi951208/trading-assistant
+which is distributed under the MIT License.
+
+The Interactive Brokers read-only bar bridge, exchange-midnight bar counting,
+forming-bar support, persistence migration, tests, and portability changes were
+added for this distribution.
+
+This project is not affiliated with, endorsed by, or an official product of
+Al Brooks, TradingView, or Interactive Brokers. Product and author names are
+used only to describe compatibility and the price-action methodology discussed.
+
