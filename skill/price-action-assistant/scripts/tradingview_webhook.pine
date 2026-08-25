@@ -1,0 +1,36 @@
+//@version=6
+indicator("Portable Price Action Webhook", overlay = true)
+
+sessionInput = input.session("0930-1600", "Counting session")
+timezoneInput = input.string("America/New_York", "Session timezone")
+emaLength = input.int(20, "EMA length", minval = 1)
+realtimeOnly = input.bool(true, "Realtime bars only")
+secret = input.string("", "Webhook secret")
+
+ema20 = ta.ema(close, emaLength)
+plot(ema20, "EMA20", color.blue, 2)
+
+inSession = not na(time(timeframe.period, sessionInput, timezoneInput))
+newSession = inSession and not inSession[1]
+var int sessionBarCount = 0
+sessionBarCount := newSession ? 1 : inSession ? sessionBarCount + 1 : 0
+
+canSend = barstate.isconfirmed and inSession and (not realtimeOnly or barstate.isrealtime)
+payload = "{" +
+  "\"secret\":\"" + secret + "\"," +
+  "\"symbol\":\"" + syminfo.ticker + "\"," +
+  "\"exchange\":\"" + syminfo.prefix + "\"," +
+  "\"timeframe\":\"" + timeframe.period + "\"," +
+  "\"time\":" + str.tostring(time) + "," +
+  "\"time_close\":" + str.tostring(time_close) + "," +
+  "\"open\":" + str.tostring(open) + "," +
+  "\"high\":" + str.tostring(high) + "," +
+  "\"low\":" + str.tostring(low) + "," +
+  "\"close\":" + str.tostring(close) + "," +
+  "\"volume\":" + str.tostring(volume) + "," +
+  "\"ema20\":" + str.tostring(ema20) + "," +
+  "\"bar_index\":" + str.tostring(bar_index) + "," +
+  "\"session_bar_count\":" + str.tostring(sessionBarCount) + "}"
+
+if canSend
+    alert(payload, alert.freq_once_per_bar_close)
