@@ -19,8 +19,7 @@
     {"symbol":"MHI","ib_symbol":"MHI","sec_type":"FUT","exchange":"HKFE","currency":"HKD","timeframe":"5m","bar_size":"5 mins","duration":"2 D","what_to_show":"TRADES","use_rth":false,"timezone":"Asia/Hong_Kong"},
     {"symbol":"GC","ib_symbol":"GC","sec_type":"FUT","exchange":"COMEX","currency":"USD","timeframe":"5m","bar_size":"5 mins","duration":"2 D","what_to_show":"TRADES","use_rth":false,"timezone":"America/New_York"},
     {"symbol":"EURUSD","pair":"EURUSD","sec_type":"CASH","exchange":"IDEALPRO","currency":"USD","timeframe":"5m","bar_size":"5 mins","duration":"2 D","what_to_show":"MIDPOINT","use_rth":false,"timezone":"America/New_York"},
-    {"symbol":"MWN","ib_symbol":"MWN","sec_type":"FUT","exchange":"CBOT","currency":"USD","timeframe":"5m","bar_size":"5 mins","duration":"2 D","what_to_show":"TRADES","use_rth":false,"timezone":"America/Chicago"}
+    {"symbol":"ZB","ib_symbol":"ZB","sec_type":"FUT","exchange":"CBOT","currency":"USD","timeframe":"5m","bar_size":"5 mins","duration":"2 D","what_to_show":"TRADES","use_rth":false,"timezone":"America/Chicago"}
   ],
   "execution_mode": "manual_only"
 }
-

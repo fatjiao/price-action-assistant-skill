@@ -1,8 +1,7 @@
 interface:
   display_name: "Price Action Assistant"
-  short_description: "Analyze live charts with Al Brooks price action"
-  default_prompt: "Use $price-action-assistant to analyze my latest intraday chart and give confirming and invalidating scenarios."
+  short_description: "Analyze live TradingView bars with Al Brooks price action"
+  default_prompt: "Use $price-action-assistant to fetch and analyze the latest MHI 5-minute bars."
 
 policy:
   allow_implicit_invocation: true
-

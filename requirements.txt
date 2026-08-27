@@ -1,4 +1,4 @@
 ib-insync==0.9.86
 tzdata>=2025.2
 tradingview-ta>=3.3.0
-
+websocket-client>=1.8.0

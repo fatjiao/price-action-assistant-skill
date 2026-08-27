@@ -20,7 +20,7 @@ It can analyze chart structure, build conditional scenarios, review trades, expl
 - Reconnects to TWS or IB Gateway when the market-data connection is interrupted
 - Supports futures and FX symbol profiles
 
-The example configuration includes `MNQ`, `MES`, `MHI`, `GC`, `EURUSD`, and `MWN`.
+The example configuration includes `MNQ`, `MES`, `MHI`, `GC`, `EURUSD`, and `ZB`.
 
 > 中文要点：未完成K线会标记为 `confirmed: false`；Bar Count 按各品种配置的交易所时区在每日零点重新计数，不按电脑本地时间计算。
 
