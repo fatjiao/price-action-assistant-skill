@@ -23,7 +23,7 @@ from zoneinfo import ZoneInfo
 
 PUBLIC_WS_URL = "wss://data.tradingview.com/socket.io/websocket"
 AUTHENTICATED_WS_URL = "wss://prodata.tradingview.com/socket.io/websocket"
-DEFAULT_SESSION_FILE = Path("C:/Users/ZhuanZ/Desktop/tradingview-mcp/.tv_session.json")
+DEFAULT_SESSION_FILE = Path.home() / "Desktop" / "tradingview-mcp" / ".tv_session.json"
 MARKETS = {
     "MNQ": ("CME_MINI:MNQ1!", "America/Chicago"),
     "MES": ("CME_MINI:MES1!", "America/Chicago"),
@@ -326,7 +326,9 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--timezone", help="Exchange timezone; inferred for known markets")
     parser.add_argument("--session-file", type=Path, default=DEFAULT_SESSION_FILE)
     parser.add_argument("--anonymous", action="store_true", help="Use public/delayed data")
-    parser.add_argument("--data-root", type=Path, default=Path("C:/Users/ZhuanZ/Desktop/PriceAction"))
+    parser.add_argument(
+        "--data-root", type=Path, default=Path.home() / "Desktop" / "PriceAction"
+    )
     parser.add_argument("--once", action="store_true", help="Fetch one snapshot and exit")
     return parser
 
